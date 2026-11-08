@@ -1,0 +1,20 @@
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+
+# Home Assistant sensitive files
+secrets.yaml
+.storage/
+*.db
+*.db-shm
+*.db-wal
+home-assistant_v2.db*
