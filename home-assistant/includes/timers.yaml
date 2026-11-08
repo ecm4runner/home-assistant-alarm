@@ -1,0 +1,9 @@
+alarm_entry_delay:
+  name: Alarm Entry Delay
+  duration: "00:00:30"
+  icon: mdi:door-open
+
+alarm_exit_delay:
+  name: Alarm Exit Delay
+  duration: "00:01:00"
+  icon: mdi:exit-run

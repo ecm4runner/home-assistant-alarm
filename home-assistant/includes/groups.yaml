@@ -1,0 +1,37 @@
+alarm_prearm_home_zones:
+  name: Alarm Pre-Arm Home Zones
+  entities:
+    - binary_sensor.back_door_contact
+    - binary_sensor.front_door_contact
+    - binary_sensor.garage_door_contact
+    - binary_sensor.attic_door_contact
+    - binary_sensor.kitchen_left_window
+    - binary_sensor.kitchen_right_window
+    - binary_sensor.living_room_window
+    - binary_sensor.office_left_window
+    - binary_sensor.office_right_window
+    - binary_sensor.back_bedroom_left_window
+    - binary_sensor.back_bedroom_right_window
+    - binary_sensor.front_bedroom_left_window
+    - binary_sensor.front_bedroom_right_window
+    - binary_sensor.master_bedroom_left_window
+    - binary_sensor.master_bedroom_right_window
+
+alarm_prearm_away_zones:
+  name: Alarm Pre-Arm Away Zones
+  entities:
+    - binary_sensor.back_door_contact
+    - binary_sensor.front_door_contact
+    - binary_sensor.garage_door_contact
+    - binary_sensor.attic_door_contact
+    - binary_sensor.kitchen_left_window
+    - binary_sensor.kitchen_right_window
+    - binary_sensor.living_room_window
+    - binary_sensor.office_left_window
+    - binary_sensor.office_right_window
+    - binary_sensor.back_bedroom_left_window
+    - binary_sensor.back_bedroom_right_window
+    - binary_sensor.front_bedroom_left_window
+    - binary_sensor.front_bedroom_right_window
+    - binary_sensor.master_bedroom_left_window
+    - binary_sensor.master_bedroom_right_window

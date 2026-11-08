@@ -1,0 +1,16 @@
+alarm_countdown:
+  name: Alarm Countdown
+  min: 0
+  max: 120
+  step: 1
+  mode: box
+  unit_of_measurement: s
+  icon: mdi:timer-outline
+
+alarm_wrong_code_count:
+  name: Alarm Wrong Code Count
+  initial: 0
+  min: 0
+  max: 10
+  step: 1
+  mode: box

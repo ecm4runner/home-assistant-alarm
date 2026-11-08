@@ -1,0 +1,27 @@
+alarm_keypad_mode:
+  name: Alarm Keypad Mode
+  options:
+    - none
+    - disarm
+    - manage_zones
+    - arm_home
+    - arm_away
+  initial: none
+
+house_alarm_arm_request:
+  name: Alarm Arm Request
+  icon: mdi:shield-edit
+  options:
+    - none
+    - home
+    - away
+  initial: none
+
+wiim_last_preset:
+  name: WiiM Last Preset
+  options:
+    - None
+    - 60s
+    - 70s
+    - 80s
+    - Dance

@@ -1,0 +1,18 @@
+alarm_last_triggered_zone:
+  name: Last Triggered Zone
+  initial: None
+  max: 100
+  icon: mdi:shield-alert
+
+alarm_faulted_zones:
+  name: Faulted Zones
+  initial: None
+  max: 255
+  icon: mdi:alert-circle-outline
+
+alarm_code_entry:
+  name: Alarm Code Entry
+  initial: ""
+  max: 10
+  icon: mdi:dialpad
+  

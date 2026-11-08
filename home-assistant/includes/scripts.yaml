@@ -1,0 +1,210 @@
+
+alarm_keypad_submit:
+  alias: Alarm Keypad Submit Code
+  sequence:
+    - variables:
+        entered_code: "{{ states('input_text.alarm_code_entry') | string }}"
+        normal_code: !secret alarm_normal_code
+        distress_code: !secret alarm_distress_code
+        keypad_mode: "{{ states('input_select.alarm_keypad_mode') }}"
+
+    - choose:
+        # Distress PIN
+        - alias: Distress PIN entered
+          conditions:
+            - condition: template
+              value_template: >
+                {{ (entered_code | string) == (distress_code | string) }}
+          sequence:
+            - action: alarm_control_panel.alarm_disarm
+              continue_on_error: true
+              target:
+                entity_id: alarm_control_panel.house_alarm
+              data:
+                code: "{{ normal_code }}"
+            - event: alarm_distress_code_submitted
+
+        # Correct normal PIN
+        - alias: Normal PIN entered
+          conditions:
+            - condition: template
+              value_template: >
+                {{ (entered_code | string) == (normal_code | string) }}
+          sequence:
+            - choose:
+                # Manage Zones
+                - alias: Authorize Manage Zones
+                  conditions:
+                    - condition: template
+                      value_template: "{{ keypad_mode == 'manage_zones' }}"
+                  sequence:
+                    - event: alarm_manage_zones_authorized
+
+                # Arm Home
+                - alias: Request Arm Home
+                  conditions:
+                    - condition: template
+                      value_template: "{{ keypad_mode == 'arm_home' }}"
+                  sequence:
+                    - action: input_select.select_option
+                      target:
+                        entity_id: input_select.house_alarm_arm_request
+                      data:
+                        option: home
+                    - event: alarm_arm_authorized
+
+                # Arm Away
+                - alias: Request Arm Away
+                  conditions:
+                    - condition: template
+                      value_template: "{{ keypad_mode == 'arm_away' }}"
+                  sequence:
+                    - action: input_select.select_option
+                      target:
+                        entity_id: input_select.house_alarm_arm_request
+                      data:
+                        option: away
+                    - event: alarm_arm_authorized
+
+                # Disarm
+                - alias: Disarm Alarm
+                  conditions:
+                    - condition: template
+                      value_template: "{{ keypad_mode == 'disarm' }}"
+                  sequence:
+                    - action: alarm_control_panel.alarm_disarm
+                      continue_on_error: true
+                      target:
+                        entity_id: alarm_control_panel.house_alarm
+                      data:
+                        code: "{{ normal_code }}"
+                    - action: input_select.select_option
+                      target:
+                        entity_id: input_select.alarm_keypad_mode
+                      data:
+                        option: none
+                    - event: alarm_keypad_code_submitted
+
+      # Incorrect PIN
+      default:
+        - action: alarm_control_panel.alarm_disarm
+          continue_on_error: true
+          target:
+            entity_id: alarm_control_panel.house_alarm
+          data:
+            code: "{{ entered_code }}"
+        - event: alarm_keypad_code_submitted
+
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+
+
+open_alarm_home_keypad:
+  alias: Open Alarm Home Keypad
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.alarm_keypad_mode
+      data:
+        option: arm_home
+
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.show_keypad
+
+open_alarm_away_keypad:
+  alias: Open Alarm Away Keypad
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.alarm_keypad_mode
+      data:
+        option: arm_away
+
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.show_keypad
+
+
+alarm_keypad_append:
+  alias: Alarm Keypad Append Digit
+  fields:
+    digit:
+      description: The digit to append
+  sequence:
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: "{{ states('input_text.alarm_code_entry') + digit }}"
+
+alarm_keypad_cancel:
+  alias: Alarm Keypad Cancel
+  sequence:
+    - service: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.show_keypad
+    - service: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+    - service: input_select.select_option
+      target:
+        entity_id: input_select.alarm_keypad_mode
+      data:
+        option: none
+
+open_alarm_zone_keypad:
+  alias: Open Alarm Zone Keypad
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.alarm_keypad_mode
+      data:
+        option: manage_zones
+
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.show_keypad
+
+open_alarm_disarm_keypad:
+  alias: Open Alarm Disarm Keypad
+  sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.alarm_keypad_mode
+      data:
+        option: disarm
+
+    - action: input_text.set_value
+      target:
+        entity_id: input_text.alarm_code_entry
+      data:
+        value: ""
+
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.show_keypad
+

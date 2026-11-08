@@ -1,0 +1,161 @@
+alarm_testing_mode:
+  name: Alarm Testing Mode
+  icon: mdi:test-tube
+
+alarm_distress:
+  name: Alarm Distress
+  icon: mdi:alarm-light
+  
+show_bypass_panel:
+  name: Show Bypass Panel
+  icon: mdi:shield-edit
+
+show_keypad:
+  name: Show Alarm Keypad
+  icon: mdi:dialpad
+
+
+
+# ============================================================
+# Temporary simulated zones until the Zooz devices are installed
+# ============================================================
+
+living_room_motion:
+  name: Test Living Room Motion
+  icon: mdi:motion-sensor
+
+
+# ============================================================
+# Zone Bypass Helpers
+# ============================================================
+
+# -------------------------
+# Doors
+# -------------------------
+bypass_back_door_contact:
+  name: Bypass Back Door
+  icon: mdi:shield-off
+
+bypass_front_door_contact:
+  name: Bypass Front Door
+  icon: mdi:shield-off
+
+bypass_garage_door_contact:
+  name: Bypass Garage Door
+  icon: mdi:shield-off
+
+bypass_attic_door_contact:
+  name: Bypass Attic Door
+  icon: mdi:shield-off
+
+# -------------------------
+# Windows
+# -------------------------
+bypass_kitchen_left_window:
+  name: Bypass Kitchen Left Window
+  icon: mdi:shield-off
+
+bypass_kitchen_right_window:
+  name: Bypass Kitchen Right Window
+  icon: mdi:shield-off
+
+bypass_living_room_window:
+  name: Bypass Living Room Window
+  icon: mdi:shield-off
+
+bypass_office_left_window:
+  name: Bypass Office Left Window
+  icon: mdi:shield-off
+
+bypass_office_right_window:
+  name: Bypass Office Right Window
+  icon: mdi:shield-off
+
+bypass_back_bedroom_left_window:
+  name: Bypass Back Bedroom Left Window
+  icon: mdi:shield-off
+
+bypass_back_bedroom_right_window:
+  name: Bypass Back Bedroom Right Window
+  icon: mdi:shield-off
+
+bypass_front_bedroom_left_window:
+  name: Bypass Front Bedroom Left Window
+  icon: mdi:shield-off
+
+bypass_front_bedroom_right_window:
+  name: Bypass Front Bedroom Right Window
+  icon: mdi:shield-off
+
+bypass_master_bedroom_left_window:
+  name: Bypass Master Bedroom Left Window
+  icon: mdi:shield-off
+
+bypass_master_bedroom_right_window:
+  name: Bypass Master Bedroom Right Window
+  icon: mdi:shield-off
+
+# -------------------------
+# Interior Motion
+# -------------------------
+bypass_living_room_motion:
+  name: Bypass Living Room Motion
+  icon: mdi:shield-off
+
+bypass_back_bedroom_motion:
+  name: Bypass Back Bedroom Motion
+  icon: mdi:shield-off
+
+bypass_front_bedroom_motion:
+  name: Bypass Front Bedroom Motion
+  icon: mdi:shield-off
+
+bypass_master_bedroom_motion:
+  name: Bypass Master Bedroom Motion
+  icon: mdi:shield-off
+
+bypass_kitchen_motion:
+  name: Bypass Kitchen Motion
+  icon: mdi:shield-off
+
+bypass_office_motion:
+  name: Bypass Office Motion
+  icon: mdi:shield-off
+
+# -------------------------
+# Exterior Motion
+# -------------------------
+bypass_front_door_motion:
+  name: Bypass Front Door Motion
+  icon: mdi:shield-off
+
+bypass_driveway_motion:
+  name: Bypass Driveway Motion
+  icon: mdi:shield-off
+
+bypass_back_door_motion:
+  name: Bypass Back Door Motion
+  icon: mdi:shield-off
+
+# -------------------------
+# Leak Detection
+# -------------------------
+bypass_laundry_room_leak:
+  name: Bypass Laundry Room Leak
+  icon: mdi:shield-off
+
+bypass_pex_manifold_leak:
+  name: Bypass PEX Manifold Leak
+  icon: mdi:shield-off
+
+bypass_kitchen_sink_leak:
+  name: Bypass Kitchen Sink Leak
+  icon: mdi:shield-off
+
+# -------------------------
+# Life Safety
+# -------------------------
+# Smoke and Carbon Monoxide detectors intentionally do NOT have
+# bypass helpers. These devices are never bypassed. Testing is
+# performed using input_boolean.alarm_testing_mode.
+

@@ -1,0 +1,59 @@
+# ============================================================
+# House Alarm
+# ============================================================
+
+alarm_control_panel:
+  - platform: manual
+    name: House Alarm
+    unique_id: house_alarm
+    code: !secret alarm_normal_code
+    code_arm_required: false
+
+    # Only allow Home and Away modes.
+    arming_states:
+      - armed_home
+      - armed_away
+
+    # Default timing.
+    arming_time: 60
+    delay_time: 0
+    trigger_time: 300
+    disarm_after_trigger: false
+
+    # The alarm cannot trigger while disarmed.
+    disarmed:
+      trigger_time: 0
+
+    # Armed Home:
+    # Immediate arming and immediate alarm when triggered.
+    armed_home:
+      arming_time: 0
+      delay_time: 0
+
+    # Armed Away:
+    # 60-second exit delay.
+    # Entry delay is handled by Node-RED using
+    # timer.alarm_entry_delay.
+    armed_away:
+      arming_time: 60
+      delay_time: 0
+
+# ============================================================
+# Alarm Helpers
+# ============================================================
+
+input_boolean: !include /config/house_alarm_includes/input_booleans.yaml
+
+input_text: !include /config/house_alarm_includes/input_texts.yaml
+
+input_number: !include /config/house_alarm_includes/input_numbers.yaml
+
+input_select: !include /config/house_alarm_includes/input_selects.yaml
+
+script: !include /config/house_alarm_includes/scripts.yaml
+
+timer: !include /config/house_alarm_includes/timers.yaml
+
+group: !include /config/house_alarm_includes/groups.yaml
+
+
