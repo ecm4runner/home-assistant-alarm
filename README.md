@@ -19,10 +19,10 @@ The system uses Z-Wave sensors, Home Assistant entities and helpers, and Node-RE
 
 ## Documentation
 
-- [Software Design Document](docs/SDD.md) — System architecture, components, states, and operational logic.
-- [New Device Setup](docs/house_alarm_new_device_setup.txt) — Procedures for adding devices to the alarm system.
-- [Notification Chart](docs/house_alarm_notification_chart.txt) — Alarm notifications and announcements.
-- [Change Log](docs/house_alarm_change_log.md) — Record of changes and updates to the alarm system.
+- [Software Design Document](docs/SDD.md)
+- [New Sensor Setup](docs/house_alarm_new_device_setup.md)
+- [Notification Chart](docs/house_alarm_notification_chart.md)
+- [Change Log](docs/house_alarm_change_log.md)
 
 ## Repository Structure
 
