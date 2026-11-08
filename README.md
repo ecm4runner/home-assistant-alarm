@@ -24,6 +24,34 @@ The system uses Z-Wave sensors, Home Assistant entities and helpers, and Node-RE
 - [Notification Chart](docs/house_alarm_notification_chart.md)
 - [Change Log](docs/house_alarm_change_log.md)
 
+## Alarm Dashboard
+
+The Home Assistant dashboard provides controls for arming, disarming, managing bypasses, and monitoring alarm status.
+
+### Main Dashboard
+
+![Main Alarm Dashboard](screenshots/alarm-panel.PNG)
+
+### Arming and Armed States
+
+| Armed Home | Armed Away |
+|:---:|:---:|
+| ![Armed Home](screenshots/alarm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
+
+| Arming Away | Entry Delay |
+|:---:|:---:|
+| ![Arming Away](screenshots/alarm-arming-away.PNG) | ![Entry Delay](screenshots/alarm-entry-delay.PNG) |
+
+### Alarm Triggered
+
+![Alarm Triggered](screenshots/alarm-triggered.PNG)
+
+### Security and Management
+
+| PIN Keypad | Manage Bypasses |
+|:---:|:---:|
+| ![PIN Keypad](screenshots/alarm-keypad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
+
 ## Repository Structure
 
 - `docs/` — Design documentation
