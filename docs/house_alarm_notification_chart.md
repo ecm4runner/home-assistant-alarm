@@ -1,6 +1,10 @@
 # House Alarm — Notification Chart
+This document defines the intended audible, visual, and remote notifications for alarm-related events.
 
-This document defines the planned audible, visual, and remote notifications for alarm-related events.
+Current Release: v1.0.3
+Last Updated: 2026-11-11
+
+The notification matrix includes both implemented and planned functionality. Individual notification actions may vary by event.
 
 ## Notification Matrix
 
@@ -26,5 +30,7 @@ This document defines the planned audible, visual, and remote notifications for 
 
 - Voice messages are the defined announcements for each event.
 - Lighting effects indicate the type of event using different colors.
-- Phone and Alexa notifications are included where specified in the matrix.
-- This chart describes the intended notification behavior; implementation status may vary.
+- Mobile and Alexa alarm notifications were reconnected and restored for v1.0.3.
+- Siren and spoken-chime enhancements are planned for v1.0.4.
+- This chart describes the intended notification behavior; implementation and testing status may vary by event.
+- Smoke/CO integration and related responses remain planned for a future release.

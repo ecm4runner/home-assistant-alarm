@@ -43,7 +43,9 @@ Test the sensor in all applicable alarm modes.
 - [ ] Armed Home behavior is correct.
 - [ ] Armed Away behavior is correct.
 - [ ] Pre-arm fault detection identifies the active sensor.
-- [ ] Bypassed sensor does not prevent arming.
+- [ ] Faulted, unbypassed sensor prevents arming and appears by name in the flashing dashboard warning.
+- [ ] Multiple faulted zones display correctly when tested together.
+- [ ] Bypassed sensor is excluded from pre-arm validation.
 - [ ] Bypassed sensor does not trigger the alarm.
 - [ ] Entry-delay behavior is correct, where applicable.
 

@@ -1,0 +1,1665 @@
+[
+    {
+        "id": "2bcefbd69dfead57",
+        "type": "tab",
+        "label": "Sensors",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "dd5595d76ff84cab",
+        "type": "api-current-state",
+        "z": "2bcefbd69dfead57",
+        "name": "Alarm state",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 1,
+        "halt_if": "",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "alarm_control_panel.house_alarm",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            },
+            {
+                "property": "alarm_state",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 410,
+        "y": 140,
+        "wires": [
+            [
+                "1f4225228fd514b8"
+            ]
+        ]
+    },
+    {
+        "id": "1f4225228fd514b8",
+        "type": "link out",
+        "z": "2bcefbd69dfead57",
+        "name": " Evaluate Alarm Zone",
+        "mode": "link",
+        "links": [
+            "6e63484f7e9c9b88"
+        ],
+        "x": 605,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "b358b392cbeafcc7",
+        "type": "function",
+        "z": "2bcefbd69dfead57",
+        "name": "Check Bypass",
+        "func": "// Preserve the original message and sensor topic\nconst sensorEntity = msg.topic || \"\";\n\n// Remove either domain\nconst zoneId = sensorEntity\n    .replace(\"binary_sensor.\", \"\")\n    .replace(\"input_boolean.\", \"\");\n\n// Build the bypass helper\nmsg.bypass_entity = `input_boolean.bypass_${zoneId}`;\n\n// Read the bypass helper directly from Home Assistant\nconst ha = global.get(\"homeassistant\");\n\nconst bypassState =\n    ha?.homeAssistant?.states?.[msg.bypass_entity]?.state;\n\nmsg.bypassed = bypassState || \"unknown\";\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 200,
+        "y": 140,
+        "wires": [
+            [
+                "dd5595d76ff84cab"
+            ]
+        ]
+    },
+    {
+        "id": "5e7750a8e649a9f6",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Back Door Sensor",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.back_door_contact"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 280,
+        "wires": [
+            [
+                "f069f1facd45cab4"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "f069f1facd45cab4",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Back Door",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 280,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "059f02e5add28ddc",
+        "type": "debug",
+        "z": "2bcefbd69dfead57",
+        "name": "debug 41",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 380,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "7f71d0c8018bb8e7",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Kitchen Left Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.kitchen_left_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 480,
+        "wires": [
+            [
+                "84fa551e8e2844a3"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "84fa551e8e2844a3",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Kitchen Left Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 480,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "0f95eb1ebfbcf2b0",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Kitchen Right Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.kitchen_right_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 140,
+        "y": 540,
+        "wires": [
+            [
+                "e89ae76fd4e740f6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "e89ae76fd4e740f6",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Kitchen Right Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 540,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "9067834815d1b4a4",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Front Door Sensor",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.front_door_contact"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 220,
+        "wires": [
+            [
+                "d900810132134baf"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "d900810132134baf",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Front Door",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "entry",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 220,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "c068a1a4c42c713a",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Garage Door Sensor",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.garage_door_contact"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 340,
+        "wires": [
+            [
+                "849955143f6f1fb5"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "849955143f6f1fb5",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Garage Door",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "entry",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 340,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "bf12ed3083bb6082",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Attic Door Sensor",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.attic_door_contact"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 120,
+        "y": 400,
+        "wires": [
+            [
+                "83c36439d1cb90cf"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "83c36439d1cb90cf",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Attic Door",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 400,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "7835c8ce0deb0217",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Living Room Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.living_room_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 140,
+        "y": 600,
+        "wires": [
+            [
+                "c05b36c134a20fd6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "c05b36c134a20fd6",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Living Room Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 600,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "f6863e220c9bd7dd",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Office Left Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.office_left_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 660,
+        "wires": [
+            [
+                "1a480537b4c29a29"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "0716255447e7f37a",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Office Right Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.office_right_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 720,
+        "wires": [
+            [
+                "b7ada8b2a9d4b766"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "1a480537b4c29a29",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Office Left Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 660,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "b7ada8b2a9d4b766",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Office Right Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 720,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "064c21c9ccea4491",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Back Bedroom Left Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.back_bedroom_left_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 160,
+        "y": 780,
+        "wires": [
+            [
+                "4f2ab586d1fe24f2"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "0ada1517de361d02",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Back Bedroom Right Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.back_bedroom_right_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 160,
+        "y": 840,
+        "wires": [
+            [
+                "82bd6cc83267e029"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "4f2ab586d1fe24f2",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Back Bedroom Left Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 780,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "82bd6cc83267e029",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Back Bedroom Right Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 840,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "a51d52e710bae54b",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Front Bedroom Left Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.front_bedroom_left_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 160,
+        "y": 900,
+        "wires": [
+            [
+                "7e0c2b041d24ac66"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "35321a281e786274",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Front Bedroom Right Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.front_bedroom_right_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 160,
+        "y": 960,
+        "wires": [
+            [
+                "fcd891afd0831251"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "7e0c2b041d24ac66",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Front Bedroom Left Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 900,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "fcd891afd0831251",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Front Bedroom Right Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 960,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "b61eb1350d5a82d0",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Master Bedroom Left Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.master_bedroom_left_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 160,
+        "y": 1020,
+        "wires": [
+            [
+                "ae450700a20396a6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "adb7b901ae4c5768",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Master Bedroom Right Window",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.master_bedroom_right_window"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 170,
+        "y": 1080,
+        "wires": [
+            [
+                "9fe788807a8c7ff8"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "ae450700a20396a6",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Master Bedroom Left Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 1020,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "9fe788807a8c7ff8",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Master Bedroom Right Window",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "perimeter",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 1080,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "6375c13f07466b07",
+        "type": "link out",
+        "z": "2bcefbd69dfead57",
+        "name": "Check Bypass",
+        "mode": "link",
+        "links": [
+            "e15c1d762b69fc55"
+        ],
+        "x": 835,
+        "y": 720,
+        "wires": []
+    },
+    {
+        "id": "e15c1d762b69fc55",
+        "type": "link in",
+        "z": "2bcefbd69dfead57",
+        "name": "link in 2",
+        "links": [
+            "6375c13f07466b07"
+        ],
+        "x": 55,
+        "y": 140,
+        "wires": [
+            [
+                "b358b392cbeafcc7"
+            ]
+        ]
+    },
+    {
+        "id": "59947cb44e4355c2",
+        "type": "server-state-changed",
+        "z": "2bcefbd69dfead57",
+        "name": "Living Room Motion",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 2,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "binary_sensor.living_room_motion"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "on",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 130,
+        "y": 1200,
+        "wires": [
+            [
+                "fecfcbc4d0f0f347"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "fecfcbc4d0f0f347",
+        "type": "change",
+        "z": "2bcefbd69dfead57",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Living Room Motion",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "interior",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 420,
+        "y": 1200,
+        "wires": [
+            [
+                "6375c13f07466b07"
+            ]
+        ]
+    },
+    {
+        "id": "b720df90.64694",
+        "type": "server",
+        "name": "Home Assistant",
+        "version": 6,
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [
+            "y",
+            "yes",
+            "true",
+            "on",
+            "home",
+            "open"
+        ],
+        "connectionDelay": true,
+        "cacheJson": true,
+        "heartbeat": false,
+        "heartbeatInterval": 30,
+        "areaSelector": "friendlyName",
+        "deviceSelector": "friendlyName",
+        "entitySelector": "friendlyName",
+        "statusSeparator": "at: ",
+        "statusYear": "hidden",
+        "statusMonth": "short",
+        "statusDay": "numeric",
+        "statusHourCycle": "h23",
+        "statusTimeFormat": "h:m",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "8725b946343893e1",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.80.3"
+        }
+    }
+]

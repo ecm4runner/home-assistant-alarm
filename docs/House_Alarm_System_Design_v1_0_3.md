@@ -2,13 +2,12 @@
 
 **System Design & Implementation Guide**  
 **Platform:** Home Assistant + Node-RED  
-**Current released version:** v1.0.2  
-**Active development:** v1.0.3 (changes deployed live)  
+**Current released version:** v1.0.3 (November 11, 2026)  
 **Project started:** April 2025  
-**Status:** Operational; development and validation ongoing  
+**Status:** Operational; v1.0.3 development and Tests 1–18 completed  
 **License:** Personal use; redistribution terms not yet established
 
-> **Project status:** This is a working, evolving personal installation, not yet a turnkey package. Features marked *In progress* or *Planned* should not be assumed ready for use. Review and test all alarm behavior before relying on it for security.
+> **Project status:** v1.0.3 is a tested, operational release in this installation, not a turnkey or certified security product. Planned features are not included in the release. Other installations require their own verification before reliance on the system.
 
 ## Features and capabilities
 
@@ -17,19 +16,20 @@
 | Home and Away arming | Operational | Two modes with different sensor behavior |
 | PIN-controlled dashboard | Operational | PIN entry for arming/disarming through the custom interface |
 | Pre-arm zone validation | Operational | Checks relevant sensors and prevents arming when unbypassed zones are faulted |
-| Per-zone bypasses | Operational / testing ongoing | Helpers control zone bypasses; pre-arm bypass behavior tested; full alarm-engine validation ongoing |
+| Per-zone bypasses | Operational / tested | Bypass helpers are honored during pre-arm checks and live alarm evaluation |
 | Active bypass dashboard | Operational | Shows bypassed zones and a count |
 | Exit delay | Operational | Away mode uses a 60-second arming delay; Home arms immediately |
-| Entry delay | In progress | 30-second timer exists; entry door rules and motion suppression being refined |
-| Zone-based alarm triggering | Operational / testing ongoing | Immediate-trigger and delayed-entry paths handled in Node-RED |
-| PIN keypad timeout | Operational | Keypad automatically closes after timeout |
+| Entry delay | Operational / tested | 30-second entry timer, designated delayed-entry routes, and immediate-trigger exceptions |
+| Zone-based alarm triggering | Operational / tested | Immediate-trigger and delayed-entry paths verified in Tests 1–18 |
+| PIN keypad timeout | Operational / fixed | Keypad automatically closes; timeout is canceled when the keypad closes |
 | Bypass management timeout | Operational | Bypass management view automatically closes after timeout |
 | Wrong-PIN handling | Implemented / refinement planned | Attempt handling exists; user feedback and end-to-end validation remain |
-| Distress PIN | Partially implemented | Input exists; response actions are not yet assigned |
-| Event chimes / spoken labels | Partially implemented / planned | Zooz chimes and voice announcements are part of the design; per-event implementation varies |
-| Light responses and phone/Alexa alerts | Partially implemented / planned | Event notification matrix defines intended behavior |
+| Distress PIN and indicator | Partially implemented | Distress helper drives a discreet Arm Home icon indicator (blue normal / green distress); further actions and a dedicated clear control remain planned |
+| Event chimes / spoken labels | Partially implemented / planned | Existing functionality remains; enhancements deferred to v1.0.4 |
+| Light responses and phone/Alexa alerts | Partially implemented / planned | Mobile and Alexa alarm notifications reconnected; matrix records intended event behavior |
 | Leak, smoke/CO, water shutoff | Planned / hardware-dependent | Safety integrations to be completed in later releases |
-| Alarm history and About page | Planned | Future diagnostics and system documentation |
+| Pre-arm fault dashboard warning | Operational / tested | Flashing warning identifies one or multiple faulted zones when arming is rejected |
+| Alarm history and Admin/About pages | Planned | Future diagnostics, status and system documentation |
 
 ## 1. Purpose and scope
 
@@ -82,7 +82,7 @@ The system currently uses `alarm_control_panel.house_alarm`. Node-RED uses `time
 
 ## 3. Alarm states and operating modes
 
-The intended state model is:
+The alarm state model is:
 
 - `disarmed` — no intrusion-trigger response.
 - `arming` — exit countdown while preparing to arm Away.
@@ -111,11 +111,11 @@ The intended state model is:
 | Living room motion | Ignored | Immediate alarm | Ignored while timer active |
 | Other interior motion | Ignored | Immediate alarm | Immediate alarm |
 
-**Implementation note:** The front/garage entry-door classifications and living room motion exception are **not yet finalized**. The table is the agreed target behavior for v1.0.3. Motion suppression must not extend to unrelated sensors, and near-simultaneous door/motion events need testing.
+**v1.0.3 verification:** Delayed entry, immediate violations, and applicable entry-route motion behavior were exercised in Tests 1–18. The living room motion exception applies only during a valid Away entry delay; other interior motion remains active. A second zone validation at the *end* of the Away exit delay is **not implemented** and is deferred to v1.0.5.
 
 ## 4. Dashboard and PIN workflow
 
-The dashboard is optimized for an older iPad Mini. It uses Mushroom Legacy Template Cards for numeric keypad buttons, Auto-Entities for the Active Bypasses list, and Stack-In-Card to group related elements.
+The dashboard uses Mushroom Legacy Template Cards for numeric keypad buttons, Auto-Entities for the Active Bypasses list, and Stack-In-Card to group related elements. The previously used iPad Mini is no longer compatible with the Home Assistant frontend after an update; a replacement wall-mounted tablet is being evaluated (Samsung Galaxy Tab A11, TBD). The tablet decision does not affect the v1.0.3 alarm logic.
 
 Typical flow:
 
@@ -123,10 +123,14 @@ Typical flow:
 2. Enter the normal PIN in the dashboard keypad.
 3. A Home Assistant helper communicates the authorized arm request to Node-RED.
 4. Node-RED checks relevant pre-arm zones, excluding bypassed sensors.
-5. If clear, Node-RED calls the appropriate Manual Alarm arming action; if faulted, arming is blocked.
+5. If clear, Node-RED calls the appropriate Manual Alarm arming action; if faulted, arming is blocked and the dashboard flashes a warning listing the faulted zone name(s).
 6. The request helper is reset to `none` so subsequent requests can be detected.
 
-Disarming also uses the keypad. A successful disarm resets `input_select.alarm_keypad_mode` to `none`.
+Disarming also uses the keypad. A successful disarm resets `input_select.alarm_keypad_mode` to `none`. The keypad timeout is canceled when the keypad closes, preventing a stale timeout from affecting a later keypad session.
+
+### Distress indication
+
+The Arm Home icon provides a discreet visual status indicator: **blue** in normal operation and **green** while `input_boolean.alarm_distress` is on. A dedicated dashboard distress-clear control and additional distress response actions are deferred.
 
 **Security boundary:** The PIN requirement currently applies to the custom dashboard workflow. Home Assistant service calls and automations can arm without a dashboard PIN by design. Anyone adapting this project must understand Home Assistant permissions and access controls.
 
@@ -165,11 +169,11 @@ The following is the **target event-response matrix**, not a claim that every ac
 2. Rename the device and all entities to the project naming convention; confirm bypass naming compatibility.
 3. Assign the device to the correct Home Assistant area.
 4. Add the bypass helper in `/homeassistant/packages/house_alarm.yaml`.
-5. Add the sensor to the Node-RED **Alarm Sensors** tab. Set `zone_name`, `zone_type`, bypass mapping, and (once implemented) entry-route designation.
+5. Add the sensor to the Node-RED **Alarm Sensors** tab. Set `zone_name`, `zone_type`, bypass mapping, and entry-route designation where applicable.
 6. Add the sensor to the Node-RED alarm notification/chime flow, if applicable.
 7. Add the sensor to the appropriate pre-arm group(s) in `/homeassistant/house_alarm_includes/groups.yaml`.
 8. Verify the helper appears in Manage Bypasses and the Active Bypasses list/count updates.
-9. Test sensor detection, pre-arm blocking, bypass behavior, Home/Away triggering, and entry delay where applicable.
+9. Test sensor detection, pre-arm blocking (including multiple simultaneous faults), fault-name display, bypass behavior, Home/Away triggering, and entry delay where applicable.
 10. Update the sensor inventory and project documentation.
 
 ## 8. Configuration inventory
@@ -220,13 +224,16 @@ All seven files reside under `/config/house_alarm_includes/` in Home Assistant. 
 | `input_select.alarm_keypad_mode` | Keypad operation mode |
 | `input_boolean.show_keypad` | Keypad visibility |
 | `input_boolean.show_bypass_panel` | Bypass panel visibility |
+| `input_boolean.alarm_distress` | Distress state used by the discreet Arm Home icon |
 | `input_text.alarm_code_entry` | Keypad entry helper |
 
-The full Node-RED export, dashboard configuration, complete entity inventory, Z-Wave device setup, secrets example, and reproducible installation instructions have **not yet been assembled** into this guide.
+The GitHub repository contains alarm-specific Node-RED flow exports, Home Assistant YAML copies, documentation, and dashboard screenshots. This guide does **not** yet provide a fully reproducible installation package: a complete entity inventory, dashboard YAML export, prerequisites, and setup/restore instructions still need to be assembled or verified.
 
 ## 9. Verification and acceptance testing
 
-Before treating a deployment as reliable, verify at minimum:
+**v1.0.3 release testing:** Tests 1–18 were completed, covering PIN-based arming and disarming, Home/Away routing, exit and entry delays, immediate violations, bypass behavior, pre-arm checks with one and multiple faulted zones, dashboard warnings, keypad timeout cleanup, and distress indication. This summary is not a numbered test-case transcript.
+
+For any new installation or substantial change, verify at minimum:
 
 - Correct PIN arms Home and Away; wrong PIN does not authorize arming.
 - Home arms immediately; Away follows the exit delay.
@@ -242,21 +249,29 @@ Before treating a deployment as reliable, verify at minimum:
 - Power loss, HA restart, Node-RED restart, and unavailable sensors are handled safely.
 - Audible, visual, and remote notifications behave as documented.
 
-Some tests are completed; others remain open in v1.0.3. This list is an acceptance plan, not a record that all checks have passed.
+The release tests above were completed for the current installation. This broader acceptance checklist also includes resilience and integration checks (such as power loss, restarts, and unavailable sensors) that are **not established as completed by the Tests 1–18 summary**. Independently test these before claiming them verified.
 
 ## 10. Roadmap
 
 ### v1.0.2 — Released (August 2, 2026)
 
-Dashboard refinements, Active Bypasses panel, legacy-iPad-compatible keypad cards, state transition views, and automatic keypad/bypass-panel timeouts.
+Dashboard refinements, Active Bypasses panel, keypad cards, state transition views, and automatic keypad/bypass-panel timeouts.
 
-### v1.0.3 — Live development
+### v1.0.3 — Released (November 11, 2026)
 
-PIN workflow corrections, pre-arm validation, arm-request reset, sensor mapping fixes, and ongoing work on entry-door classification, entry-path motion suppression, entry timer behavior, fault feedback, and production sensor mapping.
+PIN workflow fixes; Home/Away pre-arm validation with bypass handling; flashing dashboard warning with one or multiple faulted-zone names; correct keypad timeout cancellation; discreet distress icon; verified entry delay, immediate violations, and bypass behavior in Tests 1–18. Temporary test helpers/nodes removed; disconnected full-message Debug nodes, siren test Inject, and manual distress-clear Inject retained. Mobile and Alexa alarm notifications reconnected.
 
 ### v1.0.4 — Planned
 
-Remaining production Zooz hardware installation and validation, including leak detectors and siren/chime devices.
+Siren and spoken-chime enhancements, including keypad sounds and PIN feedback; continue applicable hardware installation/validation.
+
+### v1.0.5 — Planned
+
+Bypass-aware recheck of applicable zones **at the end of the Away exit delay** and an appropriate response to newly faulted zones.
+
+### Future release — Version not assigned
+
+Admin status page and dedicated dashboard distress-clear control. Wall-mounted tablet replacement under evaluation (Samsung Galaxy Tab A11, TBD; hardware decision rather than a software feature).
 
 ### v1.1.0 — Planned
 
@@ -270,8 +285,8 @@ Smoke/CO relay integration, automatic water shutoff, additional leak detectors, 
 
 This project is **not plug-and-play**. A future public repository should include:
 
-- A sanitized `house_alarm.yaml` example with secrets removed.
-- Node-RED flow exports, organized by subsystem.
+- A sanitized `house_alarm.yaml` example with secrets removed (review committed copies and Git history before making the repository public).
+- Node-RED flow exports, organized by subsystem (already included; verify current exports before release).
 - A dashboard YAML export and list of required custom cards.
 - Sensor inventory and example zone/bypass mappings.
 - Installation prerequisites and supported versions.

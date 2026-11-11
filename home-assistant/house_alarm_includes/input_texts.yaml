@@ -16,3 +16,8 @@ alarm_code_entry:
   max: 10
   icon: mdi:dialpad
   
+alarm_pre_arm_fault_zones:
+  name: Alarm Pre-Arm Fault Zones
+  initial: ""
+  max: 255
+  icon: mdi:shield-alert

@@ -1,1 +1,632 @@
-[{"id":"51179638c564f12b","type":"tab","label":"Security","disabled":false,"info":"","env":[]},{"id":"38a43362ccae3bfc","type":"server-events","z":"51179638c564f12b","name":"Pin Counter","server":"b720df90.64694","version":3,"exposeAsEntityConfig":"","eventType":"alarm_keypad_code_submitted","eventData":"","waitForRunning":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"","valueType":"eventData"},{"property":"topic","propertyType":"msg","value":"$outputData(\"eventData\").event_type","valueType":"jsonata"}],"x":150,"y":80,"wires":[["2e28b3081a25a44e"]]},{"id":"2e28b3081a25a44e","type":"delay","z":"51179638c564f12b","name":"","pauseType":"delay","timeout":"500","timeoutUnits":"milliseconds","rate":"1","nbRateUnits":"1","rateUnits":"second","randomFirst":"1","randomLast":"5","randomUnits":"seconds","drop":false,"allowrate":false,"outputs":1,"x":330,"y":80,"wires":[["3ab70d91a02ec0b2"]]},{"id":"3ab70d91a02ec0b2","type":"api-current-state","z":"51179638c564f12b","name":"Disarmed??","server":"b720df90.64694","version":3,"outputs":2,"halt_if":"disarmed","halt_if_type":"str","halt_if_compare":"is","entity_id":"alarm_control_panel.house_alarm","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":510,"y":80,"wires":[[],["d7fe42ee962defc9"]]},{"id":"d7fe42ee962defc9","type":"api-call-service","z":"51179638c564f12b","name":"Increment count","server":"b720df90.64694","version":7,"debugenabled":false,"action":"input_number.increment","floorId":[],"areaId":[],"deviceId":[],"entityId":["input_number.alarm_wrong_code_count"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"input_number","service":"increment","x":720,"y":80,"wires":[["68201ce3efae959f"]]},{"id":"68201ce3efae959f","type":"api-current-state","z":"51179638c564f12b","name":"Disarmed??","server":"b720df90.64694","version":3,"outputs":2,"halt_if":"3","halt_if_type":"num","halt_if_compare":"gte","entity_id":"input_number.alarm_wrong_code_count","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":330,"y":180,"wires":[["9fcfeb7178d0ccf6"],[]]},{"id":"02408e205fde3052","type":"api-call-service","z":"51179638c564f12b","name":"Trigger alarm","server":"b720df90.64694","version":7,"debugenabled":false,"action":"alarm_control_panel.alarm_trigger","floorId":[],"areaId":[],"deviceId":[],"entityId":["alarm_control_panel.house_alarm"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"alarm_control_panel","service":"alarm_trigger","x":590,"y":260,"wires":[[]]},{"id":"9fcfeb7178d0ccf6","type":"change","z":"51179638c564f12b","name":"","rules":[{"t":"set","p":"zone_name","pt":"msg","to":"Keypad","tot":"str"},{"t":"set","p":"zone_type","pt":"msg","to":"keypad_attempts","tot":"str"}],"action":"","property":"","from":"","to":"","reg":false,"x":520,"y":180,"wires":[["0fee1d826634ffa3"]]},{"id":"0fee1d826634ffa3","type":"api-call-service","z":"51179638c564f12b","name":"Alarm Reason","server":"b720df90.64694","version":7,"debugenabled":false,"action":"input_text.set_value","floorId":[],"areaId":[],"deviceId":[],"entityId":["input_text.alarm_faulted_zones"],"labelId":[],"data":"{   \"value\": \"(\" & msg.zone_type & \") \" & msg.zone_name }","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"input_text","service":"set_value","x":700,"y":180,"wires":[["a57f8bf5cd116784"]]},{"id":"a57f8bf5cd116784","type":"api-current-state","z":"51179638c564f12b","name":"Alreay Triggered","server":"b720df90.64694","version":3,"outputs":2,"halt_if":"triggered","halt_if_type":"str","halt_if_compare":"is","entity_id":"alarm_control_panel.house_alarm","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":360,"y":260,"wires":[[],["02408e205fde3052"]]},{"id":"8b3492687ed37632","type":"server-events","z":"51179638c564f12b","name":"Distress Code","server":"b720df90.64694","version":3,"exposeAsEntityConfig":"","eventType":"alarm_distress_code_submitted","eventData":"","waitForRunning":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"","valueType":"eventData"},{"property":"topic","propertyType":"msg","value":"$outputData(\"eventData\").event_type","valueType":"jsonata"}],"x":150,"y":380,"wires":[["7bc0bb602b63752d"]]},{"id":"7bc0bb602b63752d","type":"api-call-service","z":"51179638c564f12b","name":"Distress flag","server":"b720df90.64694","version":7,"debugenabled":false,"action":"input_boolean.turn_on","floorId":[],"areaId":[],"deviceId":[],"entityId":["input_boolean.alarm_distress"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"input_boolean","service":"turn_on","x":350,"y":380,"wires":[[]]},{"id":"668cdf5e88ed7e7c","type":"server-events","z":"51179638c564f12b","name":"Pin submitted","server":"b720df90.64694","version":3,"exposeAsEntityConfig":"","eventType":"alarm_keypad_code_submitted","eventData":"","waitForRunning":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"","valueType":"eventData"},{"property":"topic","propertyType":"msg","value":"$outputData(\"eventData\").event_type","valueType":"jsonata"}],"x":150,"y":480,"wires":[["8c77a79e63389713"]]},{"id":"8c77a79e63389713","type":"delay","z":"51179638c564f12b","name":"","pauseType":"delay","timeout":"500","timeoutUnits":"milliseconds","rate":"1","nbRateUnits":"1","rateUnits":"second","randomFirst":"1","randomLast":"5","randomUnits":"seconds","drop":false,"allowrate":false,"outputs":1,"x":330,"y":480,"wires":[["2dccc16c7f12ebfd"]]},{"id":"2dccc16c7f12ebfd","type":"api-current-state","z":"51179638c564f12b","name":"Disarmed??","server":"b720df90.64694","version":3,"outputs":2,"halt_if":"disarmed","halt_if_type":"str","halt_if_compare":"is","entity_id":"alarm_control_panel.house_alarm","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":510,"y":480,"wires":[["7a1fb865f4e0bf8c"],[]]},{"id":"c52afc57a2a93610","type":"api-call-service","z":"51179638c564f12b","name":"Clear Distress Flag","server":"b720df90.64694","version":7,"debugenabled":false,"action":"input_boolean.turn_off","floorId":[],"areaId":[],"deviceId":[],"entityId":["input_boolean.alarm_distress"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"input_boolean","service":"turn_off","x":470,"y":560,"wires":[[]]},{"id":"7a1fb865f4e0bf8c","type":"api-current-state","z":"51179638c564f12b","name":"Distressed??","server":"b720df90.64694","version":3,"outputs":2,"halt_if":"disarmed","halt_if_type":"str","halt_if_compare":"is","entity_id":"alarm_control_panel.house_alarm","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":230,"y":560,"wires":[["c52afc57a2a93610"],[]]},{"id":"476e7274b7f6d1c5","type":"debug","z":"51179638c564f12b","name":"debug 37","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":140,"y":20,"wires":[]},{"id":"b720df90.64694","type":"server","name":"Home Assistant","version":6,"addon":true,"rejectUnauthorizedCerts":true,"ha_boolean":["y","yes","true","on","home","open"],"connectionDelay":true,"cacheJson":true,"heartbeat":false,"heartbeatInterval":30,"areaSelector":"friendlyName","deviceSelector":"friendlyName","entitySelector":"friendlyName","statusSeparator":"at: ","statusYear":"hidden","statusMonth":"short","statusDay":"numeric","statusHourCycle":"h23","statusTimeFormat":"h:m","enableGlobalContextStore":true},{"id":"9e74f6fdc934d5c3","type":"global-config","env":[],"modules":{"node-red-contrib-home-assistant-websocket":"0.80.3"}}]
+[
+    {
+        "id": "51179638c564f12b",
+        "type": "tab",
+        "label": "Security",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "38a43362ccae3bfc",
+        "type": "server-events",
+        "z": "51179638c564f12b",
+        "name": "Pin Counter",
+        "server": "b720df90.64694",
+        "version": 3,
+        "exposeAsEntityConfig": "",
+        "eventType": "alarm_keypad_code_submitted",
+        "eventData": "",
+        "waitForRunning": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "$outputData(\"eventData\").event_type",
+                "valueType": "jsonata"
+            }
+        ],
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "2e28b3081a25a44e"
+            ]
+        ]
+    },
+    {
+        "id": "2e28b3081a25a44e",
+        "type": "delay",
+        "z": "51179638c564f12b",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "500",
+        "timeoutUnits": "milliseconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 330,
+        "y": 80,
+        "wires": [
+            [
+                "3ab70d91a02ec0b2"
+            ]
+        ]
+    },
+    {
+        "id": "3ab70d91a02ec0b2",
+        "type": "api-current-state",
+        "z": "51179638c564f12b",
+        "name": "Disarmed??",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 2,
+        "halt_if": "disarmed",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "alarm_control_panel.house_alarm",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 510,
+        "y": 80,
+        "wires": [
+            [],
+            [
+                "d7fe42ee962defc9"
+            ]
+        ]
+    },
+    {
+        "id": "d7fe42ee962defc9",
+        "type": "api-call-service",
+        "z": "51179638c564f12b",
+        "name": "Increment count",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_number.increment",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_number.alarm_wrong_code_count"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_number",
+        "service": "increment",
+        "x": 720,
+        "y": 80,
+        "wires": [
+            [
+                "68201ce3efae959f"
+            ]
+        ]
+    },
+    {
+        "id": "68201ce3efae959f",
+        "type": "api-current-state",
+        "z": "51179638c564f12b",
+        "name": "Disarmed??",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 2,
+        "halt_if": "3",
+        "halt_if_type": "num",
+        "halt_if_compare": "gte",
+        "entity_id": "input_number.alarm_wrong_code_count",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 330,
+        "y": 180,
+        "wires": [
+            [
+                "9fcfeb7178d0ccf6"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "02408e205fde3052",
+        "type": "api-call-service",
+        "z": "51179638c564f12b",
+        "name": "Trigger alarm",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "alarm_control_panel.alarm_trigger",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "alarm_control_panel.house_alarm"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "alarm_control_panel",
+        "service": "alarm_trigger",
+        "x": 590,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9fcfeb7178d0ccf6",
+        "type": "change",
+        "z": "51179638c564f12b",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "zone_name",
+                "pt": "msg",
+                "to": "Keypad",
+                "tot": "str"
+            },
+            {
+                "t": "set",
+                "p": "zone_type",
+                "pt": "msg",
+                "to": "keypad_attempts",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 520,
+        "y": 180,
+        "wires": [
+            [
+                "0fee1d826634ffa3"
+            ]
+        ]
+    },
+    {
+        "id": "0fee1d826634ffa3",
+        "type": "api-call-service",
+        "z": "51179638c564f12b",
+        "name": "Alarm Reason",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_text.set_value",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_text.alarm_faulted_zones"
+        ],
+        "labelId": [],
+        "data": "{   \"value\": \"(\" & msg.zone_type & \") \" & msg.zone_name }",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_text",
+        "service": "set_value",
+        "x": 700,
+        "y": 180,
+        "wires": [
+            [
+                "a57f8bf5cd116784"
+            ]
+        ]
+    },
+    {
+        "id": "a57f8bf5cd116784",
+        "type": "api-current-state",
+        "z": "51179638c564f12b",
+        "name": "Alreay Triggered",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 2,
+        "halt_if": "triggered",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "alarm_control_panel.house_alarm",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [],
+            [
+                "02408e205fde3052"
+            ]
+        ]
+    },
+    {
+        "id": "8b3492687ed37632",
+        "type": "server-events",
+        "z": "51179638c564f12b",
+        "name": "Distress Code",
+        "server": "b720df90.64694",
+        "version": 3,
+        "exposeAsEntityConfig": "",
+        "eventType": "alarm_distress_code_submitted",
+        "eventData": "",
+        "waitForRunning": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "$outputData(\"eventData\").event_type",
+                "valueType": "jsonata"
+            }
+        ],
+        "x": 150,
+        "y": 380,
+        "wires": [
+            [
+                "7bc0bb602b63752d"
+            ]
+        ]
+    },
+    {
+        "id": "7bc0bb602b63752d",
+        "type": "api-call-service",
+        "z": "51179638c564f12b",
+        "name": "Distress flag",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_boolean.turn_on",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_boolean.alarm_distress"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_boolean",
+        "service": "turn_on",
+        "x": 350,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "668cdf5e88ed7e7c",
+        "type": "server-events",
+        "z": "51179638c564f12b",
+        "name": "Pin submitted",
+        "server": "b720df90.64694",
+        "version": 3,
+        "exposeAsEntityConfig": "",
+        "eventType": "alarm_keypad_code_submitted",
+        "eventData": "",
+        "waitForRunning": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "$outputData(\"eventData\").event_type",
+                "valueType": "jsonata"
+            }
+        ],
+        "x": 150,
+        "y": 480,
+        "wires": [
+            [
+                "8c77a79e63389713"
+            ]
+        ]
+    },
+    {
+        "id": "8c77a79e63389713",
+        "type": "delay",
+        "z": "51179638c564f12b",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "500",
+        "timeoutUnits": "milliseconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 330,
+        "y": 480,
+        "wires": [
+            [
+                "2dccc16c7f12ebfd"
+            ]
+        ]
+    },
+    {
+        "id": "2dccc16c7f12ebfd",
+        "type": "api-current-state",
+        "z": "51179638c564f12b",
+        "name": "Disarmed??",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 2,
+        "halt_if": "disarmed",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "alarm_control_panel.house_alarm",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 510,
+        "y": 480,
+        "wires": [
+            [
+                "7a1fb865f4e0bf8c"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "c52afc57a2a93610",
+        "type": "api-call-service",
+        "z": "51179638c564f12b",
+        "name": "Clear Distress Flag",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_boolean.turn_off",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_boolean.alarm_distress"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_boolean",
+        "service": "turn_off",
+        "x": 470,
+        "y": 560,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "7a1fb865f4e0bf8c",
+        "type": "api-current-state",
+        "z": "51179638c564f12b",
+        "name": "Distressed??",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 2,
+        "halt_if": "disarmed",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "alarm_control_panel.house_alarm",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 230,
+        "y": 560,
+        "wires": [
+            [
+                "c52afc57a2a93610"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "476e7274b7f6d1c5",
+        "type": "debug",
+        "z": "51179638c564f12b",
+        "name": "debug 37",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 140,
+        "y": 20,
+        "wires": []
+    },
+    {
+        "id": "b720df90.64694",
+        "type": "server",
+        "name": "Home Assistant",
+        "version": 6,
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [
+            "y",
+            "yes",
+            "true",
+            "on",
+            "home",
+            "open"
+        ],
+        "connectionDelay": true,
+        "cacheJson": true,
+        "heartbeat": false,
+        "heartbeatInterval": 30,
+        "areaSelector": "friendlyName",
+        "deviceSelector": "friendlyName",
+        "entitySelector": "friendlyName",
+        "statusSeparator": "at: ",
+        "statusYear": "hidden",
+        "statusMonth": "short",
+        "statusDay": "numeric",
+        "statusHourCycle": "h23",
+        "statusTimeFormat": "h:m",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "0b6de6846968d129",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.80.3"
+        }
+    }
+]

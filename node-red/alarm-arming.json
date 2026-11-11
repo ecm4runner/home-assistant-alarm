@@ -1,1 +1,568 @@
-[{"id":"e3e1c6e4eb074342","type":"tab","label":"Arming","disabled":false,"info":"","env":[]},{"id":"f4058f450b697a71","type":"server-state-changed","z":"e3e1c6e4eb074342","name":"Arming Request","server":"b720df90.64694","version":6,"outputs":1,"exposeAsEntityConfig":"","entities":{"entity":["input_select.house_alarm_arm_request"],"substring":[],"regex":[]},"outputInitially":false,"stateType":"str","ifState":"","ifStateType":"str","ifStateOperator":"is","outputOnlyOnStateChange":true,"for":"0","forType":"num","forUnits":"minutes","ignorePrevStateNull":false,"ignorePrevStateUnknown":false,"ignorePrevStateUnavailable":false,"ignoreCurrentStateUnknown":false,"ignoreCurrentStateUnavailable":false,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"eventData"},{"property":"topic","propertyType":"msg","value":"","valueType":"triggerId"}],"x":80,"y":140,"wires":[["3485a8cae1d62ecc"]]},{"id":"85d15453986b776c","type":"api-current-state","z":"e3e1c6e4eb074342","name":"","server":"b720df90.64694","version":3,"outputs":1,"halt_if":"","halt_if_type":"str","halt_if_compare":"is","entity_id":"input_select.house_alarm_arm_request","state_type":"str","blockInputOverrides":true,"outputProperties":[{"property":"payload","propertyType":"msg","value":"string","valueType":"entityState"},{"property":"data","propertyType":"msg","value":"","valueType":"entity"}],"for":"0","forType":"num","forUnits":"minutes","override_topic":false,"state_location":"payload","override_payload":"msg","entity_location":"data","override_data":"msg","x":440,"y":540,"wires":[[]]},{"id":"6724df0a223fbcdc","type":"inject","z":"e3e1c6e4eb074342","name":"","props":[{"p":"payload"},{"p":"topic","vt":"str"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"","payloadType":"date","x":140,"y":540,"wires":[["85d15453986b776c"]]},{"id":"ef3b2ebfc7992885","type":"api-call-service","z":"e3e1c6e4eb074342","name":"Reset to none","server":"b720df90.64694","version":7,"debugenabled":false,"action":"input_select.select_option","floorId":[],"areaId":[],"deviceId":[],"entityId":["input_select.house_alarm_arm_request"],"labelId":[],"data":"\t{\"option\": \"none\"}","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"input_select","service":"select_option","x":700,"y":360,"wires":[[]]},{"id":"3485a8cae1d62ecc","type":"switch","z":"e3e1c6e4eb074342","name":"","property":"payload","propertyType":"msg","rules":[{"t":"eq","v":"home","vt":"str"},{"t":"eq","v":"away","vt":"str"}],"checkall":"true","repair":false,"outputs":2,"x":250,"y":140,"wires":[["20a22a61a95d5f62"],["aae3d78005c84af3"]]},{"id":"20a22a61a95d5f62","type":"change","z":"e3e1c6e4eb074342","name":"Home","rules":[{"t":"set","p":"arm_mode","pt":"msg","to":"home","tot":"str"}],"action":"","property":"","from":"","to":"","reg":false,"x":390,"y":100,"wires":[["26effc3a1ae9b9fd"]]},{"id":"aae3d78005c84af3","type":"change","z":"e3e1c6e4eb074342","name":"away","rules":[{"t":"set","p":"arm_mode","pt":"msg","to":"away","tot":"str"}],"action":"","property":"","from":"","to":"","reg":false,"x":390,"y":180,"wires":[["26effc3a1ae9b9fd"]]},{"id":"26effc3a1ae9b9fd","type":"function","z":"e3e1c6e4eb074342","name":"Pre-Arm Zone Check","func":"\n// ------------------------------------------------------------\n// House Alarm - Pre-Arm Zone Check\n//\n// Input:\n//   msg.arm_mode = \"home\" or \"away\"\n//\n// Output 1: Clear to arm\n// Output 2: Faulted zones\n// ------------------------------------------------------------\n\nconst armMode = msg.arm_mode;\n\nif (armMode !== \"home\" && armMode !== \"away\") {\n    node.error(`Invalid arm mode: ${armMode}`, msg);\n    return [null, null];\n}\n\nconst ha = global.get(\"homeassistant\");\nconst states = ha?.homeAssistant?.states;\n\nif (!states) {\n    node.error(\"Home Assistant state cache unavailable\", msg);\n    return [null, null];\n}\n\n// Select the appropriate pre-arm group\nconst groupEntity = armMode === \"home\"\n    ? \"group.alarm_prearm_home_zones\"\n    : \"group.alarm_prearm_away_zones\";\n\nconst group = states[groupEntity];\nconst zoneEntities = group?.attributes?.entity_id;\n\nif (!Array.isArray(zoneEntities) || zoneEntities.length === 0) {\n    node.error(`Pre-arm group missing or empty: ${groupEntity}`, msg);\n    return [null, null];\n}\n\n// ------------------------------------------------------------\n// Evaluate Zones\n// ------------------------------------------------------------\n\nconst faultedZones = [];\n\nfor (const entity of zoneEntities) {\n    const zone = states[entity];\n\n    const suffix = entity.replace(/^binary_sensor\\./, \"\");\n    const bypassEntity = `input_boolean.bypass_${suffix}`;\n\n    const zoneState = zone?.state;\n    const bypassState = states[bypassEntity]?.state;\n\n    if (bypassState === \"on\") {\n        continue;\n    }\n\n    // Open, unavailable, unknown, or missing = fault\n    if (zoneState !== \"off\") {\n        faultedZones.push({\n            entity: entity,\n            bypass_entity: bypassEntity,\n            name: zone?.attributes?.friendly_name || suffix.replace(/_/g, \" \"),\n            state: zoneState || \"missing\"\n        });\n    }\n}\n\nmsg.faulted_zones = faultedZones;\nmsg.faulted_zone_names = faultedZones.map(zone => zone.name);\nmsg.faulted_zone_count = faultedZones.length;\n\nif (faultedZones.length === 0) {\n    msg.pre_arm_result = \"clear\";\n\n    node.status({\n        fill: \"green\",\n        shape: \"dot\",\n        text: `${armMode}: clear`\n    });\n\n    return [msg, null];\n}\n\nmsg.pre_arm_result = \"faulted\";\nmsg.reason = msg.faulted_zone_names.join(\", \");\n\nnode.status({\n    fill: \"yellow\",\n    shape: \"ring\",\n    text: `${faultedZones.length} faulted`\n});\n\nreturn [null, msg];\n","outputs":2,"timeout":0,"noerr":0,"initialize":"","finalize":"","libs":[],"x":180,"y":260,"wires":[["ef3b2ebfc7992885","44b98419c871e4c2"],["ef3b2ebfc7992885"]],"outputLabels":[" Clear to Arm debug"," Faulted Zones debug"]},{"id":"fef86a8f33d955f1","type":"api-call-service","z":"e3e1c6e4eb074342","name":"Arm Home","server":"b720df90.64694","version":7,"debugenabled":false,"action":"alarm_control_panel.alarm_arm_home","floorId":[],"areaId":[],"deviceId":[],"entityId":["alarm_control_panel.house_alarm"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"alarm_control_panel","service":"alarm_arm_home","x":690,"y":200,"wires":[[]]},{"id":"44b98419c871e4c2","type":"switch","z":"e3e1c6e4eb074342","name":"Arm Mode","property":"arm_mode","propertyType":"msg","rules":[{"t":"eq","v":"home","vt":"str"},{"t":"eq","v":"away","vt":"str"}],"checkall":"true","repair":false,"outputs":2,"x":450,"y":240,"wires":[["fef86a8f33d955f1"],["446f5aa25b664356"]]},{"id":"446f5aa25b664356","type":"api-call-service","z":"e3e1c6e4eb074342","name":"Arm Away","server":"b720df90.64694","version":7,"debugenabled":false,"action":"alarm_control_panel.alarm_arm_away","floorId":[],"areaId":[],"deviceId":[],"entityId":["alarm_control_panel.house_alarm"],"labelId":[],"data":"","dataType":"jsonata","mergeContext":"","mustacheAltTags":false,"outputProperties":[],"queue":"none","blockInputOverrides":true,"domain":"alarm_control_panel","service":"alarm_arm_away","x":680,"y":280,"wires":[[]]},{"id":"13cdad755d8bdc49","type":"debug","z":"e3e1c6e4eb074342","name":"debug 40","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":480,"y":380,"wires":[]},{"id":"0e4c597ae73b2955","type":"debug","z":"e3e1c6e4eb074342","name":"debug 42","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":460,"y":480,"wires":[]},{"id":"0bf3ac136c7316ba","type":"debug","z":"e3e1c6e4eb074342","name":"debug 47","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":680,"y":140,"wires":[]},{"id":"943926eefe6de069","type":"debug","z":"e3e1c6e4eb074342","name":"debug 48","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":700,"y":440,"wires":[]},{"id":"b720df90.64694","type":"server","name":"Home Assistant","version":6,"addon":true,"rejectUnauthorizedCerts":true,"ha_boolean":["y","yes","true","on","home","open"],"connectionDelay":true,"cacheJson":true,"heartbeat":false,"heartbeatInterval":30,"areaSelector":"friendlyName","deviceSelector":"friendlyName","entitySelector":"friendlyName","statusSeparator":"at: ","statusYear":"hidden","statusMonth":"short","statusDay":"numeric","statusHourCycle":"h23","statusTimeFormat":"h:m","enableGlobalContextStore":true},{"id":"01f11ccbf0949533","type":"global-config","env":[],"modules":{"node-red-contrib-home-assistant-websocket":"0.80.3"}}]
+[
+    {
+        "id": "e3e1c6e4eb074342",
+        "type": "tab",
+        "label": "Arming",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "f4058f450b697a71",
+        "type": "server-state-changed",
+        "z": "e3e1c6e4eb074342",
+        "name": "Arming Request",
+        "server": "b720df90.64694",
+        "version": 6,
+        "outputs": 1,
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "input_select.house_alarm_arm_request"
+            ],
+            "substring": [],
+            "regex": []
+        },
+        "outputInitially": false,
+        "stateType": "str",
+        "ifState": "",
+        "ifStateType": "str",
+        "ifStateOperator": "is",
+        "outputOnlyOnStateChange": true,
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "ignorePrevStateNull": false,
+        "ignorePrevStateUnknown": false,
+        "ignorePrevStateUnavailable": false,
+        "ignoreCurrentStateUnknown": false,
+        "ignoreCurrentStateUnavailable": false,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "eventData"
+            },
+            {
+                "property": "topic",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "triggerId"
+            }
+        ],
+        "x": 80,
+        "y": 140,
+        "wires": [
+            [
+                "3485a8cae1d62ecc"
+            ]
+        ]
+    },
+    {
+        "id": "85d15453986b776c",
+        "type": "api-current-state",
+        "z": "e3e1c6e4eb074342",
+        "name": "",
+        "server": "b720df90.64694",
+        "version": 3,
+        "outputs": 1,
+        "halt_if": "",
+        "halt_if_type": "str",
+        "halt_if_compare": "is",
+        "entity_id": "input_select.house_alarm_arm_request",
+        "state_type": "str",
+        "blockInputOverrides": true,
+        "outputProperties": [
+            {
+                "property": "payload",
+                "propertyType": "msg",
+                "value": "string",
+                "valueType": "entityState"
+            },
+            {
+                "property": "data",
+                "propertyType": "msg",
+                "value": "",
+                "valueType": "entity"
+            }
+        ],
+        "for": "0",
+        "forType": "num",
+        "forUnits": "minutes",
+        "override_topic": false,
+        "state_location": "payload",
+        "override_payload": "msg",
+        "entity_location": "data",
+        "override_data": "msg",
+        "x": 440,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6724df0a223fbcdc",
+        "type": "inject",
+        "z": "e3e1c6e4eb074342",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 540,
+        "wires": [
+            [
+                "85d15453986b776c"
+            ]
+        ]
+    },
+    {
+        "id": "ef3b2ebfc7992885",
+        "type": "api-call-service",
+        "z": "e3e1c6e4eb074342",
+        "name": "Reset to none",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_select.select_option",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_select.house_alarm_arm_request"
+        ],
+        "labelId": [],
+        "data": "\t{\"option\": \"none\"}",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_select",
+        "service": "select_option",
+        "x": 700,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3485a8cae1d62ecc",
+        "type": "switch",
+        "z": "e3e1c6e4eb074342",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "home",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "away",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 250,
+        "y": 140,
+        "wires": [
+            [
+                "20a22a61a95d5f62"
+            ],
+            [
+                "aae3d78005c84af3"
+            ]
+        ]
+    },
+    {
+        "id": "20a22a61a95d5f62",
+        "type": "change",
+        "z": "e3e1c6e4eb074342",
+        "name": "Home",
+        "rules": [
+            {
+                "t": "set",
+                "p": "arm_mode",
+                "pt": "msg",
+                "to": "home",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 390,
+        "y": 100,
+        "wires": [
+            [
+                "26effc3a1ae9b9fd"
+            ]
+        ]
+    },
+    {
+        "id": "aae3d78005c84af3",
+        "type": "change",
+        "z": "e3e1c6e4eb074342",
+        "name": "away",
+        "rules": [
+            {
+                "t": "set",
+                "p": "arm_mode",
+                "pt": "msg",
+                "to": "away",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 390,
+        "y": 180,
+        "wires": [
+            [
+                "26effc3a1ae9b9fd"
+            ]
+        ]
+    },
+    {
+        "id": "26effc3a1ae9b9fd",
+        "type": "function",
+        "z": "e3e1c6e4eb074342",
+        "name": "Pre-Arm Zone Check",
+        "func": "\n// ------------------------------------------------------------\n// House Alarm - Pre-Arm Zone Check\n//\n// Input:\n//   msg.arm_mode = \"home\" or \"away\"\n//\n// Output 1: Clear to arm\n// Output 2: Faulted zones\n// ------------------------------------------------------------\n\nconst armMode = msg.arm_mode;\n\nif (armMode !== \"home\" && armMode !== \"away\") {\n    node.error(`Invalid arm mode: ${armMode}`, msg);\n    return [null, null];\n}\n\nconst ha = global.get(\"homeassistant\");\nconst states = ha?.homeAssistant?.states;\n\nif (!states) {\n    node.error(\"Home Assistant state cache unavailable\", msg);\n    return [null, null];\n}\n\n// Select the appropriate pre-arm group\nconst groupEntity = armMode === \"home\"\n    ? \"group.alarm_prearm_home_zones\"\n    : \"group.alarm_prearm_away_zones\";\n\nconst group = states[groupEntity];\nconst zoneEntities = group?.attributes?.entity_id;\n\nif (!Array.isArray(zoneEntities) || zoneEntities.length === 0) {\n    node.error(`Pre-arm group missing or empty: ${groupEntity}`, msg);\n    return [null, null];\n}\n\n// ------------------------------------------------------------\n// Evaluate Zones\n// ------------------------------------------------------------\n\nconst faultedZones = [];\n\nfor (const entity of zoneEntities) {\n    const zone = states[entity];\n\n    const suffix = entity.replace(/^binary_sensor\\./, \"\");\n    const bypassEntity = `input_boolean.bypass_${suffix}`;\n\n    const zoneState = zone?.state;\n    const bypassState = states[bypassEntity]?.state;\n\n    if (bypassState === \"on\") {\n        continue;\n    }\n\n    // Open, unavailable, unknown, or missing = fault\n    if (zoneState !== \"off\") {\n        faultedZones.push({\n            entity: entity,\n            bypass_entity: bypassEntity,\n            name: zone?.attributes?.friendly_name || suffix.replace(/_/g, \" \"),\n            state: zoneState || \"missing\"\n        });\n    }\n}\n\nmsg.faulted_zones = faultedZones;\nmsg.faulted_zone_names = faultedZones.map(zone => zone.name);\nmsg.faulted_zone_count = faultedZones.length;\n\nif (faultedZones.length === 0) {\n    msg.pre_arm_result = \"clear\";\n\n    node.status({\n        fill: \"green\",\n        shape: \"dot\",\n        text: `${armMode}: clear`\n    });\n\n    return [msg, null];\n}\n\nmsg.pre_arm_result = \"faulted\";\nmsg.reason = msg.faulted_zone_names.join(\", \");\n\nnode.status({\n    fill: \"yellow\",\n    shape: \"ring\",\n    text: `${faultedZones.length} faulted`\n});\n\nreturn [null, msg];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 180,
+        "y": 260,
+        "wires": [
+            [
+                "ef3b2ebfc7992885",
+                "44b98419c871e4c2"
+            ],
+            [
+                "ef3b2ebfc7992885",
+                "e14049afd311e74b"
+            ]
+        ],
+        "outputLabels": [
+            " Clear to Arm debug",
+            " Faulted Zones debug"
+        ]
+    },
+    {
+        "id": "fef86a8f33d955f1",
+        "type": "api-call-service",
+        "z": "e3e1c6e4eb074342",
+        "name": "Arm Home",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "alarm_control_panel.alarm_arm_home",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "alarm_control_panel.house_alarm"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "alarm_control_panel",
+        "service": "alarm_arm_home",
+        "x": 690,
+        "y": 200,
+        "wires": [
+            [
+                "35cdbaaf80618820"
+            ]
+        ]
+    },
+    {
+        "id": "44b98419c871e4c2",
+        "type": "switch",
+        "z": "e3e1c6e4eb074342",
+        "name": "Arm Mode",
+        "property": "arm_mode",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "home",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "away",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 2,
+        "x": 450,
+        "y": 240,
+        "wires": [
+            [
+                "fef86a8f33d955f1"
+            ],
+            [
+                "446f5aa25b664356"
+            ]
+        ]
+    },
+    {
+        "id": "446f5aa25b664356",
+        "type": "api-call-service",
+        "z": "e3e1c6e4eb074342",
+        "name": "Arm Away",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "alarm_control_panel.alarm_arm_away",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "alarm_control_panel.house_alarm"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "alarm_control_panel",
+        "service": "alarm_arm_away",
+        "x": 680,
+        "y": 280,
+        "wires": [
+            [
+                "35cdbaaf80618820"
+            ]
+        ]
+    },
+    {
+        "id": "13cdad755d8bdc49",
+        "type": "debug",
+        "z": "e3e1c6e4eb074342",
+        "name": "debug 40",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 760,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "0e4c597ae73b2955",
+        "type": "debug",
+        "z": "e3e1c6e4eb074342",
+        "name": "debug 42",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 60,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "0bf3ac136c7316ba",
+        "type": "debug",
+        "z": "e3e1c6e4eb074342",
+        "name": "debug 47",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 680,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "943926eefe6de069",
+        "type": "debug",
+        "z": "e3e1c6e4eb074342",
+        "name": "debug 48",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 60,
+        "y": 500,
+        "wires": []
+    },
+    {
+        "id": "c42a0f90f967a920",
+        "type": "api-call-service",
+        "z": "e3e1c6e4eb074342",
+        "name": "Pre-Arm Fault On",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_boolean.turn_on",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_boolean.alarm_pre_arm_fault"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": true,
+        "domain": "input_boolean",
+        "service": "turn_on",
+        "x": 710,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e14049afd311e74b",
+        "type": "api-call-service",
+        "z": "e3e1c6e4eb074342",
+        "name": "Set Faulted zones",
+        "server": "b720df90.64694",
+        "version": 7,
+        "debugenabled": false,
+        "action": "input_text.set_value",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "input_text.alarm_pre_arm_fault_zones"
+        ],
+        "labelId": [],
+        "data": "{\"value\": msg.reason}",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "blockInputOverrides": false,
+        "domain": "input_text",
+        "service": "set_value",
+        "x": 470,
+        "y": 420,
+        "wires": [
+            [
+                "c42a0f90f967a920"
+            ]
+        ]
+    },
+    {
+        "id": "35cdbaaf80618820",
+        "type": "link out",
+        "z": "e3e1c6e4eb074342",
+        "name": "Pre-Arm Clean-Up",
+        "mode": "link",
+        "links": [
+            "724ee310b4afe876"
+        ],
+        "x": 855,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "b720df90.64694",
+        "type": "server",
+        "name": "Home Assistant",
+        "version": 6,
+        "addon": true,
+        "rejectUnauthorizedCerts": true,
+        "ha_boolean": [
+            "y",
+            "yes",
+            "true",
+            "on",
+            "home",
+            "open"
+        ],
+        "connectionDelay": true,
+        "cacheJson": true,
+        "heartbeat": false,
+        "heartbeatInterval": 30,
+        "areaSelector": "friendlyName",
+        "deviceSelector": "friendlyName",
+        "entitySelector": "friendlyName",
+        "statusSeparator": "at: ",
+        "statusYear": "hidden",
+        "statusMonth": "short",
+        "statusDay": "numeric",
+        "statusHourCycle": "h23",
+        "statusTimeFormat": "h:m",
+        "enableGlobalContextStore": true
+    },
+    {
+        "id": "0271bd93ddf85aa8",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.80.3"
+        }
+    }
+]

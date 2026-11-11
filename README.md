@@ -2,24 +2,76 @@
 
 A custom home security alarm system built using **Home Assistant** and **Node-RED**, replacing a traditional ADT alarm panel.
 
+**Current Release:** v1.0.3  
+**Release Date:** November 11, 2026  
+**Status:** Operational — Active Development
+
 ## Overview
 
-The system uses Z-Wave sensors, Home Assistant entities and helpers, and Node-RED automation to provide a configurable alarm system.
+The system uses Zooz Z-Wave sensors, Home Assistant entities and helpers, and Node-RED automation to provide a configurable, self-managed home alarm system.
+
+Home Assistant maintains the alarm state and provides the dashboard interface, while Node-RED handles sensor monitoring, arming logic, entry delays, bypasses, and alarm responses.
+
+The system is designed around a custom dashboard suitable for a wall-mounted tablet.
 
 ### Features
 
 - Six alarm states: `disarmed`, `arming`, `armed_home`, `armed_away`, `pending`, and `triggered`
-- PIN-based arming and disarming
+- PIN-based arming and disarming through the custom dashboard
 - Home and Away arming modes
-- Entry and exit delays
-- Sensor bypass controls
-- Faulted-zone checks before arming
+- Configurable entry and exit delays
+- Zone-based immediate and delayed-entry alarm triggering
+- Individual sensor bypass controls
+- Dynamic **Active Bypasses** display and count
+- Pre-arm zone validation for Home and Away modes
+- Bypass-aware pre-arm validation and alarm monitoring
+- Flashing dashboard warning displaying faulted zone names when arming is rejected
+- Automatic keypad timeout and cleanup
+- Discreet distress status indicator
+- Zooz Z-Wave sirens and chimes
+- Mobile and Alexa alarm notifications
 - Custom Home Assistant dashboard
-- Audible chimes and alarm sirens
+
+## What's New in v1.0.3
+
+### Pre-Arm Zone Validation
+
+Before arming, Node-RED evaluates the applicable security zones based on the requested Home or Away mode.
+
+- Secure zones allow the arming process to continue.
+- Faulted, unbypassed zones prevent arming.
+- Bypassed zones are excluded from pre-arm fault detection.
+- Multiple faulted zones are identified and displayed on the dashboard.
+
+### Dashboard Fault Warning
+
+When an arming request is rejected, the dashboard displays a flashing warning identifying the faulted zones.
+
+This allows the user to identify and correct open or faulted sensors before attempting to arm again.
+
+### Distress Status Indicator
+
+The Arm Home icon also serves as a discreet distress-status indicator.
+
+- **Blue icon:** Normal operation
+- **Green icon:** Distress status active (`input_boolean.alarm_distress` is on)
+
+The indicator provides visual confirmation without displaying an obvious distress warning.
+
+### Additional Improvements
+
+- Corrected keypad timeout cancellation when the keypad closes.
+- Refined entry-delay and immediate-trigger zone handling.
+- Verified bypass handling during pre-arm checks and active alarm monitoring.
+- Removed obsolete test helpers and temporary development nodes.
+- Reconnected mobile and Alexa alarm notifications.
+- Completed functional Tests 1–18, covering arming, disarming, entry delays, immediate violations, bypasses, and multiple faulted zones.
+
+See the [Change Log](docs/house_alarm_change_log.md) for complete release details.
 
 ## Documentation
 
-- [Software Design Document](docs/SDD.md)
+- [Software Design Document](docs/House_Alarm_System_Design_v1_0_3.md)
 - [New Sensor Setup](docs/house_alarm_new_device_setup.md)
 - [Notification Chart](docs/house_alarm_notification_chart.md)
 - [Change Log](docs/house_alarm_change_log.md)
@@ -36,11 +88,23 @@ The Home Assistant dashboard provides controls for arming, disarming, managing b
 
 | Armed Home | Armed Away |
 |:---:|:---:|
-| ![Armed Home](screenshots/alarm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
+| ![Armed Home](screenshots/alarrm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
 
 | Arming Away | Entry Delay |
 |:---:|:---:|
 | ![Arming Away](screenshots/alarm-arming-away.PNG) | ![Entry Delay](screenshots/alarm-entry-delay.PNG) |
+
+### Pre-Arm Validation
+
+When one or more required zones are faulted, the dashboard displays a flashing warning identifying the affected zones.
+
+![Pre-Arm Faulted Zones](screenshots/alarm-prearm-faulted-zones.PNG)
+
+### Distress Indicator
+
+The Arm Home icon changes from blue to green when the distress status helper is enabled.
+
+![Distress Indicator Active](screenshots/alarm-distress-green.PNG)
 
 ### Alarm Triggered
 
@@ -50,15 +114,43 @@ The Home Assistant dashboard provides controls for arming, disarming, managing b
 
 | PIN Keypad | Manage Bypasses |
 |:---:|:---:|
-| ![PIN Keypad](screenshots/alarm-keypad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
+| ![PIN Keypad](screenshots/alarm-key-pad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
 
 ## Repository Structure
 
-- `docs/` — Design documentation
-- `node-red/` — Node-RED alarm flows
-- `home-assistant/` — Home Assistant configuration and helpers
-- `screenshots/` — Dashboard and flow screenshots
+- `docs/` — Software design, change log, sensor setup, and notification documentation
+- `node-red/` — Node-RED alarm flows, exported as formatted JSON
+- `home-assistant/` — Home Assistant configuration, helpers, scripts, timers, and sensor groups
+- `screenshots/` — Dashboard screenshots showing alarm states and features
+- `sync-flows.sh` — Git Bash script to import, rename, validate, and format Node-RED flow exports
 
 ## Project Status
 
-Active development and testing.
+**v1.0.3 — Released November 11, 2026**
+
+Core alarm functionality is operational and has completed the v1.0.3 functional test sequence.
+
+The project remains under active development, with additional audible notifications, dashboard improvements, and hardware integrations planned.
+
+### Planned Enhancements
+
+**v1.0.4**
+- Siren and spoken-chime improvements
+- Additional keypad audio feedback
+
+**v1.0.5**
+- Zone revalidation at the end of the Away exit delay
+
+**Future Releases**
+- Admin status and configuration page
+- Dedicated distress-clear dashboard control
+- Alarm event history
+- Additional safety and hardware integrations
+
+## Important Notes
+
+This is a custom DIY residential alarm system, not a certified or professionally monitored security installation.
+
+Configuration files and Node-RED flows are specific to the original installation and require adaptation, testing, and validation before use elsewhere.
+
+PINs, credentials, and other sensitive information are intentionally excluded from the repository.

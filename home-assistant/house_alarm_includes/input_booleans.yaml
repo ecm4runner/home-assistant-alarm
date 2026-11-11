@@ -14,15 +14,9 @@ show_keypad:
   name: Show Alarm Keypad
   icon: mdi:dialpad
 
-
-
-# ============================================================
-# Temporary simulated zones until the Zooz devices are installed
-# ============================================================
-
-living_room_motion:
-  name: Test Living Room Motion
-  icon: mdi:motion-sensor
+alarm_pre_arm_fault:
+  name: Alarm Pre-Arm Fault
+  icon: mdi:shield-alert
 
 
 # ============================================================
