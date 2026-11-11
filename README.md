@@ -88,7 +88,7 @@ The Home Assistant dashboard provides controls for arming, disarming, managing b
 
 | Armed Home | Armed Away |
 |:---:|:---:|
-| ![Armed Home](screenshots/alarrm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
+| ![Armed Home](screenshots/alarm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
 
 | Arming Away | Entry Delay |
 |:---:|:---:|
@@ -114,7 +114,7 @@ The Arm Home icon changes from blue to green when the distress status helper is 
 
 | PIN Keypad | Manage Bypasses |
 |:---:|:---:|
-| ![PIN Keypad](screenshots/alarm-key-pad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
+| ![PIN Keypad](screenshots/alarm-keypad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
 
 ## Repository Structure
 
