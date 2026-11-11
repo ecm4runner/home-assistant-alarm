@@ -1,0 +1,477 @@
+title: Main Panel 2
+cards:
+  - type: vertical-stack
+    cards:
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: disarmed
+        card:
+          square: false
+          type: grid
+          columns: 3
+          cards:
+            - type: custom:mushroom-template-card
+              primary: Arm Home
+              secondary: Tap to Arm
+              icon: mdi:shield-home
+              icon_color: |
+                {% if is_state('input_boolean.alarm_distress', 'on') %}
+                  green
+                {% else %}
+                  blue
+                {% endif %}
+              tap_action:
+                action: perform-action
+                perform_action: script.open_alarm_home_keypad
+              fill_container: true
+            - type: custom:mushroom-template-card
+              primary: Arm Away
+              secondary: Tap to Arm
+              icon: mdi:shield-airplane
+              icon_color: orange
+              tap_action:
+                action: perform-action
+                perform_action: script.open_alarm_away_keypad
+              fill_container: true
+            - type: custom:mushroom-template-card
+              primary: Admin
+              secondary: |
+                {{ states('sensor.alarm_zone_bypasses') }}
+              icon: mdi:shield-edit
+              icon_color: |
+                {% if states('sensor.alarm_zone_bypasses') == 'No bypasses' %}
+                  blue
+                {% else %}
+                  orange
+                {% endif %}
+              tap_action:
+                action: perform-action
+                perform_action: script.open_alarm_zone_keypad
+              fill_container: true
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: armed_home
+          - condition: state
+            entity: input_boolean.show_keypad
+            state: 'off'
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: Armed Home
+          secondary: Tap to Disarm
+          icon: mdi:shield-home
+          icon_color: green
+          tap_action:
+            action: perform-action
+            perform_action: script.open_alarm_disarm_keypad
+          fill_container: true
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: arming
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: Arming Away
+          secondary: Exit delay active (60s)
+          icon: mdi:shield-home
+          icon_color: yellow
+          tap_action:
+            action: perform-action
+            perform_action: script.open_alarm_disarm_keypad
+          fill_container: true
+          card_mod:
+            style: |
+              ha-card {
+                animation: flash-badge 1s ease-in-out infinite;
+              }
+
+              @keyframes flash-badge {
+                0%, 100% {
+                  opacity: 1;
+                }
+
+                50% {
+                  opacity: 0.4;
+                }
+              }
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: armed_home
+          - condition: state
+            entity: input_boolean.show_keypad
+            state: 'on'
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: 'Armed Home '
+          icon: mdi:shield-home
+          icon_color: blue
+          tap_action:
+            action: none
+          fill_container: true
+          secondary: Ready to Disarm
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: armed_away
+          - condition: state
+            entity: timer.alarm_entry_delay
+            state: idle
+          - condition: state
+            entity: input_boolean.show_keypad
+            state: 'off'
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: Armed Away
+          secondary: Tap to Disarm
+          icon: mdi:shield-airplane
+          icon_color: green
+          tap_action:
+            action: perform-action
+            perform_action: script.open_alarm_disarm_keypad
+          fill_container: true
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: armed_away
+          - condition: state
+            entity: timer.alarm_entry_delay
+            state: active
+        card:
+          type: custom:mushroom-template-card
+          entity: timer.alarm_entry_delay
+          primary: Entry Delay
+          secondary: Tap to Disarm
+          icon: mdi:door-open
+          icon_color: yellow
+          tap_action:
+            action: perform-action
+            perform_action: script.open_alarm_disarm_keypad
+          fill_container: true
+          card_mod:
+            style: |
+              ha-card {
+                animation: flash-badge 1s ease-in-out infinite;
+              }
+
+              @keyframes flash-badge {
+                0%, 100% {
+                  opacity: 1;
+                }
+
+                50% {
+                  opacity: 0.4;
+                }
+              }
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: alarm_control_panel.house_alarm
+            state: triggered
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: Triggered
+          secondary: |
+            Reason: {{ states('input_text.alarm_faulted_zones') }}
+          icon: mdi:shield-home
+          icon_color: red
+          tap_action:
+            action: perform-action
+            perform_action: script.open_alarm_disarm_keypad
+          fill_container: true
+          card_mod:
+            style: |
+              ha-card {
+                animation: flash-badge 1s ease-in-out infinite;
+              }
+
+              @keyframes flash-badge {
+                0%, 100% {
+                  opacity: 1;
+                }
+
+                50% {
+                  opacity: 0.4;
+                }
+              }
+      - type: conditional
+        conditions:
+          - condition: state
+            entity_id: input_boolean.alarm_pre_arm_fault
+            state:
+              - 'on'
+        card:
+          type: custom:mushroom-template-card
+          entity: alarm_control_panel.house_alarm
+          primary: Pre-Arm Faults
+          secondary: |
+            Reason: {{ states('input_text.alarm_pre_arm_fault_zones') }}
+          icon: mdi:shield-alert
+          tap_action:
+            action: none
+          color: red
+          features_position: bottom
+          card_mod:
+            style: |
+              ha-card {
+                animation: flash-badge 1s ease-in-out infinite;
+              }
+
+              @keyframes flash-badge {
+                0%, 100% {
+                  opacity: 1;
+                }
+
+                50% {
+                  opacity: 0.4;
+                }
+              }
+      - square: false
+        type: grid
+        columns: 2
+        cards:
+          - type: vertical-stack
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_boolean.show_keypad
+                    state: 'on'
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:mushroom-title-card
+                      title: " "
+                    - type: custom:mushroom-template-card
+                      primary: Enter Code
+                      secondary: >
+                        {{ '•' * (states('input_text.alarm_code_entry') |
+                        length) }}
+                      icon: mdi:shield-lock
+                      icon_color: yellow
+                      fill_container: true
+                    - type: grid
+                      columns: 3
+                      square: false
+                      cards:
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-1
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '1'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-2
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '2'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-3
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '3'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-4
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '4'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-5
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '5'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-6
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '6'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-7
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '7'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-8
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '8'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-9
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '9'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          primary: Clear
+                          icon: mdi:backspace-outline
+                          icon_color: red
+                          tap_action:
+                            action: call-service
+                            service: input_text.set_value
+                            target:
+                              entity_id: input_text.alarm_code_entry
+                            data:
+                              value: ''
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          icon: mdi:numeric-0
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_append
+                            data:
+                              digit: '0'
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          primary: Enter
+                          icon: mdi:check-circle
+                          icon_color: green
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_submit
+                          fill_container: true
+                        - type: custom:mushroom-template-card
+                          primary: Cancel
+                          icon: mdi:close-circle-outline
+                          icon_color: red
+                          tap_action:
+                            action: call-service
+                            service: script.alarm_keypad_cancel
+                          fill_container: true
+          - type: vertical-stack
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_boolean.show_bypass_panel
+                    state: 'on'
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:mushroom-title-card
+                      title: Manage Bypass
+                    - type: custom:mushroom-template-card
+                      primary: Done
+                      secondary: Save bypass selections
+                      icon: mdi:check-circle
+                      icon_color: green
+                      tap_action:
+                        action: call-service
+                        service: input_boolean.turn_off
+                        target:
+                          entity_id: input_boolean.show_bypass_panel
+                      fill_container: true
+                    - type: custom:auto-entities
+                      card:
+                        type: entities
+                        show_header_toggle: false
+                        state_color: true
+                      filter:
+                        include:
+                          - entity_id: input_boolean.bypass_*
+                      sort:
+                        method: friendly_name
+                        ignore_case: true
+                      show_empty: true
+                    - type: custom:mushroom-template-card
+                      primary: Done
+                      secondary: Save bypass selections
+                      icon: mdi:check-circle
+                      icon_color: green
+                      tap_action:
+                        action: call-service
+                        service: input_boolean.turn_off
+                        target:
+                          entity_id: input_boolean.show_bypass_panel
+                      fill_container: true
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: input_boolean.show_bypass_panel
+                    state: 'off'
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: custom:mushroom-title-card
+                      title: Active Bypasses
+                    - type: custom:auto-entities
+                      card:
+                        type: entities
+                        show_header_toggle: false
+                      filter:
+                        include:
+                          - entity_id: input_boolean.bypass_*
+                            state: 'on'
+                            options:
+                              type: custom:mushroom-entity-card
+                              secondary_info: none
+                              icon: mdi:shield-off
+                              icon_color: orange
+                              tap_action:
+                                action: none
+                              hold_action:
+                                action: none
+                              double_tap_action:
+                                action: none
+                      sort:
+                        method: name
+                        ignore_case: true
+badges:
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: device_tracker.mikes_iphone
+    name: Michael
+  - type: entity
+    entity: light.all_lights
+  - type: entity
+    show_name: true
+    show_state: true
+    show_icon: true
+    entity: sensor.alarm_zone_bypasses
+    name: Zones
+    icon: mdi:shield-alert-outline
+    color: |-
+      {% if states('sensor.alarm_zone_bypasses') == 'No bypasses' %}
+        green
+      {% else %}
+        orange
+      {% endif %}
+type: panel

@@ -119,6 +119,14 @@ The Arm Home icon changes from blue to green when the distress status helper is 
 |:---:|:---:|
 | ![PIN Keypad](screenshots/alarm-keypad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
 
+### Dashboard Configuration
+
+The complete Home Assistant dashboard YAML is available in
+[house_alarm_dashboard.yaml](home-assistant/dashboards/house-alarm-dashboard.yaml).
+
+The dashboard uses custom cards, including Mushroom, Auto-Entities,
+and Stack-In-Card.
+
 ## Repository Structure
 
 - `docs/` — Software design, change log, sensor setup, and notification documentation
@@ -126,6 +134,7 @@ The Arm Home icon changes from blue to green when the distress status helper is 
 - `home-assistant/` — Home Assistant configuration, helpers, scripts, timers, and sensor groups
 - `screenshots/` — Dashboard screenshots showing alarm states and features
 - `sync-flows.sh` — Git Bash script to import, rename, validate, and format Node-RED flow exports
+- `home-assistant/dashboards/` — Custom alarm dashboard YAML configuration
 
 ## Project Status
 
