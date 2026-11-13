@@ -1,6 +1,3 @@
-<p align="center">
-  <img src="images/home_assistant_alarm_logo.png" alt="Home Assistant Alarm Logo" width="800">
-</p>
 # Home Assistant Alarm System
 
 A custom home security alarm system built using **Home Assistant** and **Node-RED**, replacing a traditional ADT alarm panel.
@@ -91,7 +88,7 @@ The Home Assistant dashboard provides controls for arming, disarming, managing b
 
 | Armed Home | Armed Away |
 |:---:|:---:|
-| ![Armed Home](screenshots/alarm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
+| ![Armed Home](screenshots/alarrm-armed-home.PNG) | ![Armed Away](screenshots/alarm-armed-away.PNG) |
 
 | Arming Away | Entry Delay |
 |:---:|:---:|
@@ -117,15 +114,7 @@ The Arm Home icon changes from blue to green when the distress status helper is 
 
 | PIN Keypad | Manage Bypasses |
 |:---:|:---:|
-| ![PIN Keypad](screenshots/alarm-keypad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
-
-### Dashboard Configuration
-
-The complete Home Assistant dashboard YAML is available in
-[house_alarm_dashboard.yaml](home-assistant/dashboards/house-alarm-dashboard.yaml).
-
-The dashboard uses custom cards, including Mushroom, Auto-Entities,
-and Stack-In-Card.
+| ![PIN Keypad](screenshots/alarm-key-pad.PNG) | ![Manage Bypasses](screenshots/alarm-manage-bypass.PNG) |
 
 ## Repository Structure
 
@@ -134,7 +123,6 @@ and Stack-In-Card.
 - `home-assistant/` — Home Assistant configuration, helpers, scripts, timers, and sensor groups
 - `screenshots/` — Dashboard screenshots showing alarm states and features
 - `sync-flows.sh` — Git Bash script to import, rename, validate, and format Node-RED flow exports
-- `home-assistant/dashboards/` — Custom alarm dashboard YAML configuration
 
 ## Project Status
 
@@ -166,3 +154,19 @@ This is a custom DIY residential alarm system, not a certified or professionally
 Configuration files and Node-RED flows are specific to the original installation and require adaptation, testing, and validation before use elsewhere.
 
 PINs, credentials, and other sensitive information are intentionally excluded from the repository.
+
+### Dashboard Themes
+
+The alarm dashboard uses the currently selected Home Assistant theme. The screenshots in this README show the dashboard with a custom Matrix theme applied.
+
+No specific theme is required. The dashboard should work with Home Assistant's default theme or any compatible custom theme, although colors, backgrounds, and button appearances may vary.
+
+#### Alternate Theme Examples
+
+**Earthbound Theme**
+
+![Alarm Dashboard - Earthbound Theme](images/house-alarm-earthbound.png)
+
+**Milcom Army Theme**
+
+![Alarm Dashboard - Cyberpunk 2077 Theme](images/house-alarm-milcom-army.png)
