@@ -1,8 +1,5 @@
-<p align="center">
-  <img src="images/home_assistant_alarm_logo.png"
-       alt="Home Assistant Alarm - HA + Node-RED + Zooz"
-       width="800">
-</p>
+![Home Assistant Alarm - HA + Node-RED + Zooz](images/home_assistant_alarm_logo.png)
+
 # Home Assistant Alarm System
 
 A custom home security alarm system built using **Home Assistant** and **Node-RED**, replacing a traditional ADT alarm panel.
