@@ -13,18 +13,20 @@ All Zooz devices are **800 Series Long Range (800LR)** Z-Wave models.
 | Zooz | ZSE70 800LR | Outdoor Motion Sensor | 3 | Exterior motion detection |
 | Zooz | ZSE42 800LR | Water Leak Sensor | 3 | Leak detection and notifications |
 | Zooz | ZSE50 800LR | Siren/Chime | 2 | Audible chimes, entry/exit tones, and alarm siren |
-| Zooz | ZEN17 800LR | Universal Relay | 1 | Dry-contact relay inputs/outputs |
+| Zooz | ZEN17 800LR | Universal Relay | 1 | Smoke and CO alarm inputs from the Kidde relay modules (see Planned section) |
 
 ## Controller and Interface
 
 | Manufacturer | Model | Description | Role in the System |
 |---|---|---|---|
 | Raspberry Pi | Raspberry Pi 4 | Single-board computer | Home Assistant server (with Node-RED) |
-| Aeotec | *Model to be confirmed* | Z-Wave USB controller | Z-Wave network controller |
+| Aeotec | Z-Stick 7 (ZWA010-A) | Z-Wave USB controller | Z-Wave network controller |
 | Apple | iPad Mini 2 | Tablet | Wall-mounted alarm control panel |
 | VidaBox | iPad Mini wall mount | Tablet wall mount | Mounts the iPad Mini as the wall panel |
 
 ## Planned: Smoke and CO Integration
+
+The Kidde relay modules provide dry-contact outputs that connect to the Zooz ZEN17 inputs, bringing smoke and CO alarms into Home Assistant.
 
 | Manufacturer | Model | Description | Qty |
 |---|---|---|---:|
