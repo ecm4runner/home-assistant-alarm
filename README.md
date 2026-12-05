@@ -74,6 +74,7 @@ See the [Change Log](docs/house_alarm_change_log.md) for complete release detail
 ## Documentation
 
 - [Software Design Document](docs/House_Alarm_System_Design_v1_0_3.md)
+- [Hardware List](docs/hardware_list.md)
 - [New Sensor Setup](docs/house_alarm_new_device_setup.md)
 - [Notification Chart](docs/house_alarm_notification_chart.md)
 - [Change Log](docs/house_alarm_change_log.md)
@@ -155,7 +156,7 @@ The following screenshots demonstrate how the same alarm dashboard appears with 
 
 ## Repository Structure
 
-- `docs/` — Software design, change log, sensor setup, and notification documentation
+- `docs/` — Software design, hardware list, change log, sensor setup, and notification documentation
 - `node-red/` — Node-RED alarm flows, exported as formatted JSON
 - `home-assistant/` — Home Assistant configuration, helpers, scripts, timers, and sensor groups
 - `home-assistant/dashboards/` — Custom alarm dashboard YAML configuration
