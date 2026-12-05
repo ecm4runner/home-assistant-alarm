@@ -22,6 +22,7 @@ All Zooz devices are **800 Series Long Range (800LR)** Z-Wave models.
 | Raspberry Pi | Raspberry Pi 4 | Single-board computer | Home Assistant server (with Node-RED) |
 | Aeotec | *Model to be confirmed* | Z-Wave USB controller | Z-Wave network controller |
 | Apple | iPad Mini 2 | Tablet | Wall-mounted alarm control panel |
+| VidaBox | iPad Mini wall mount | Tablet wall mount | Mounts the iPad Mini as the wall panel |
 
 ## Planned: Smoke and CO Integration
 
