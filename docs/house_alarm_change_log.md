@@ -3,7 +3,7 @@
 **Author:** ecm4runner  
 **Platform:** Home Assistant + Node-RED  
 **Configuration File:** `/config/packages/house_alarm.yaml`  
-**License:** Personal Use  
+**License:** MIT (see [LICENSE](../LICENSE))  
 **Project Started:** April 2025
 
 **Current Released Version:** v1.0.3  

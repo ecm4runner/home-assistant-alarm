@@ -5,7 +5,7 @@
 **Current released version:** v1.0.3 (November 11, 2026)  
 **Project started:** April 2025  
 **Status:** Operational; v1.0.3 development and Tests 1–18 completed  
-**License:** Personal use; redistribution terms not yet established
+**License:** MIT (see [LICENSE](../LICENSE))
 
 > **Project status:** v1.0.3 is a tested, operational release in this installation, not a turnkey or certified security product. Planned features are not included in the release. Other installations require their own verification before reliance on the system.
 

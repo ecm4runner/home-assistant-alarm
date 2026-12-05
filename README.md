@@ -193,3 +193,7 @@ This is a custom DIY residential alarm system, not a certified or professionally
 Configuration files and Node-RED flows are specific to the original installation and require adaptation, testing, and validation before use elsewhere.
 
 PINs, credentials, and other sensitive information are intentionally excluded from the repository.
+
+## License
+
+Released under the [MIT License](LICENSE). Provided as-is, without warranty; this is not a certified security product.
